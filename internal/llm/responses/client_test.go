@@ -111,3 +111,27 @@ func TestModelRequestReportsSanitizedTimeout(t *testing.T) {
 		t.Fatalf("expected sanitized timeout, got %v", err)
 	}
 }
+
+func TestGenerateUnwrapsCleanMarkdownJSONFence(t *testing.T) {
+	schema := map[string]any{"type": "object", "properties": map[string]any{"ok": map[string]any{"type": "boolean"}}, "required": []any{"ok"}, "additionalProperties": false}
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"choices": []any{map[string]any{
+				"message":       map[string]any{"content": "```json\n{\"ok\":true}\n```"},
+				"finish_reason": "stop",
+			}},
+		})
+	}))
+	defer ts.Close()
+	client, err := responses.NewClient(responses.Config{BaseURL: ts.URL, APIKey: "synthetic-key", Model: "test", AllowPrivate: true, Protocol: llm.ProtocolOpenAIChat})
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := client.Generate(context.Background(), llm.GenerateRequest{Prompt: "synthetic", JSONSchema: schema})
+	if err != nil {
+		t.Fatalf("fenced valid JSON should pass after unwrap: %v", err)
+	}
+	if out.Content != `{"ok":true}` {
+		t.Fatalf("expected unwrapped content, got %q", out.Content)
+	}
+}

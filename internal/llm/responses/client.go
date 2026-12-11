@@ -187,6 +187,9 @@ func (c *Client) request(ctx context.Context, r llm.GenerateRequest, stream bool
 	}
 	if res.StatusCode < 200 || res.StatusCode >= 300 {
 		res.Body.Close()
+		if res.StatusCode == http.StatusRequestTimeout || res.StatusCode == http.StatusGatewayTimeout {
+			return nil, llm.ErrRequestTimeout
+		}
 		return nil, fmt.Errorf("model request failed (HTTP %d)", res.StatusCode)
 	}
 	return res, nil
@@ -309,9 +312,11 @@ func (c *Client) Generate(ctx context.Context, r llm.GenerateRequest) (llm.Gener
 		return out, errors.New("model output incomplete")
 	}
 	if r.JSONSchema != nil {
-		if err = llm.ValidateJSON(out.Content, r.JSONSchema); err != nil {
+		candidate := llm.UnwrapJSONFence(out.Content)
+		if err = llm.ValidateJSON(candidate, r.JSONSchema); err != nil {
 			return out, fmt.Errorf("%w: %w", llm.ErrInvalidOutput, err)
 		}
+		out.Content = candidate
 	}
 	c.mu.Lock()
 	var metadata map[string]json.RawMessage
@@ -410,7 +415,7 @@ func (c *Client) Stream(ctx context.Context, r llm.GenerateRequest) (<-chan llm.
 			return
 		}
 		if r.JSONSchema != nil {
-			if err := llm.ValidateJSON(content.String(), r.JSONSchema); err != nil {
+			if err := llm.ValidateJSON(llm.UnwrapJSONFence(content.String()), r.JSONSchema); err != nil {
 				send(llm.ModelEvent{Type: "error", Content: "model stream violates schema"})
 				return
 			}

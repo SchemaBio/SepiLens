@@ -41,3 +41,16 @@ func TestSchemaPathsAndNativeIntegerBounds(t *testing.T) {
 		t.Fatal("duplicate facts accepted")
 	}
 }
+
+func TestUnwrapJSONFenceOnlyStripsCleanOuterBlock(t *testing.T) {
+	if got := UnwrapJSONFence("```json\n{\"ok\":true}\n```"); got != `{"ok":true}` {
+		t.Fatalf("unexpected unwrapped json fence: %q", got)
+	}
+	if got := UnwrapJSONFence("  ```\n{\"ok\":true}\n```  "); got != `{"ok":true}` {
+		t.Fatalf("unexpected unwrapped bare fence: %q", got)
+	}
+	prose := "Here is the result:\n```json\n{\"ok\":true}\n```"
+	if got := UnwrapJSONFence(prose); got != prose {
+		t.Fatalf("prose around fence must not be silently extracted: %q", got)
+	}
+}

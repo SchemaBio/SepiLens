@@ -68,10 +68,12 @@ type ExtractionItem struct {
 }
 
 type ExtractionResult struct {
-	ExecutionMode  string           `json:"execution_mode"`
-	Degraded       bool             `json:"degraded"`
-	Terms          []ExtractionItem `json:"terms"`
-	Preprocess     PreprocessResult `json:"preprocess"`
-	CandidateCount int              `json:"candidate_count"`
-	DurationMS     int64            `json:"duration_ms"`
+	ExecutionMode     string           `json:"execution_mode"`
+	Degraded          bool             `json:"degraded"`
+	Terms             []ExtractionItem `json:"terms"`
+	Preprocess        PreprocessResult `json:"preprocess"`
+	CandidateCount    int              `json:"candidate_count"`
+	DurationMS        int64            `json:"duration_ms"`
+	Repairs           int              `json:"-"`
+	UnanchoredDropped int              `json:"-"`
 }

@@ -15,6 +15,8 @@ const (
 	ErrCodeGeneDiseaseRefuted         ErrorCode = "GENE_DISEASE_REFUTED"
 	ErrCodeAIToolBudgetExceeded       ErrorCode = "AI_TOOL_BUDGET_EXCEEDED"
 	ErrCodeAIOutputInvalid            ErrorCode = "AI_OUTPUT_INVALID"
+	ErrCodeAIProviderUnavailable      ErrorCode = "AI_PROVIDER_UNAVAILABLE"
+	ErrCodeAIProviderTimeout          ErrorCode = "AI_PROVIDER_TIMEOUT"
 	ErrCodeAuthFailed                 ErrorCode = "AUTH_FAILED"
 	ErrCodeUnknownEngine              ErrorCode = "UNKNOWN_ENGINE"
 	ErrCodeRulesetNotAvailable        ErrorCode = "RULESET_NOT_AVAILABLE"

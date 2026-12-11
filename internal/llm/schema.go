@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"reflect"
+	"strings"
 	"unicode/utf8"
 )
 
@@ -11,6 +12,28 @@ import (
 type SchemaValidationError struct{ Path, Reason string }
 
 func (e *SchemaValidationError) Error() string { return e.Path + ": " + e.Reason }
+
+// UnwrapJSONFence strips a single outer Markdown fenced block (``` or ```json)
+// when the entire output is wrapped in one, without extracting JSON from prose.
+func UnwrapJSONFence(raw string) string {
+	s := strings.TrimSpace(raw)
+	if !strings.HasPrefix(s, "```") || !strings.HasSuffix(s, "```") {
+		return raw
+	}
+	nl := strings.IndexByte(s, '\n')
+	if nl < 0 {
+		return raw
+	}
+	header := strings.TrimSpace(s[3:nl])
+	if header != "" && !strings.EqualFold(header, "json") {
+		return raw
+	}
+	body := strings.TrimSpace(s[nl+1 : len(s)-3])
+	if body == "" || strings.Contains(body, "```") {
+		return raw
+	}
+	return body
+}
 
 func ValidateJSON(raw string, schema map[string]any) error {
 	var v any
